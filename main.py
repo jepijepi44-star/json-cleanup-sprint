@@ -1,3 +1,15 @@
+"""Write the judged Node.js program to entry.txt.
+
+The embedded program below cleans a JSON array of records:
+it keeps the first record per ``id`` (later duplicates are dropped
+even when their other fields differ), sorts the survivors by
+ascending numeric ``id`` (so negatives come before zero and
+positives), and writes the result as JSON while preserving every
+field of each surviving record untouched. Keeping the program text
+in one literal makes the output deterministic: every run writes
+exactly the same bytes.
+"""
+
 import os
 
 CODE = r'''// JSON cleanup: keep the first record per id, sort by numeric id.
@@ -20,7 +32,11 @@ out.sort((a, b) => a.id - b.id); // numeric: negatives sort first
 process.stdout.write(JSON.stringify(out) + '\n');
 '''
 
-out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8", newline="\n") as f:
-    f.write(CODE)
+# The harness sets MAKEFUN_OUTPUT_DIR; /output is the documented
+# default. Create the directory if needed so a fresh run cannot fail
+# just because the output folder does not exist yet.
+output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+os.makedirs(output_dir, exist_ok=True)
+entry_path = os.path.join(output_dir, "entry.txt")
+with open(entry_path, "w", encoding="utf-8", newline="\n") as entry_file:
+    entry_file.write(CODE)
